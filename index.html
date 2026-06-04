@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Watchlist</title>
+</head>
+<body>
+  <form>
+            <div>
+                <label for="title">Movie Title:</label>
+                <input type="text" id="title" name="title" placeholder="Enter movie title" required>
+            </div>
+
+            <br>
+
+            <div>
+                <label for="genre">Genre:</label>
+                <input type="text" id="genre" name="genre" placeholder="Enter genre" required>
+            </div>
+
+            <br>
+
+            <button type="submit">Add Movie</button>
+    </form> 
+        
+<div id="movie-list"></div>
+        <script>
+        async function loadMovies() {
+            const response = await fetch('http://127.0.0.1:8000/movies/');
+            const movies = await response.json();
+            
+            const list = document.getElementById('movie-list');
+            list.innerHTML = '';
+            
+            movies.forEach(movie => {
+                list.innerHTML += `<p>${movie.title} - ${movie.genre} - Watched: ${movie.watched}
+                <button onclick="deleteMovie(${movie.id})">Delete</button>
+                <button onclick="toggleWatched(${movie.id}, ${movie.watched})">
+                    ${movie.watched ? 'Watched ✅' : 'Mark Watched'}</button>
+                </p>`
+            });
+        }
+        async function deleteMovie(id) {
+            await fetch(`http://127.0.0.1:8000/movies/${id}`,{
+                method:'DELETE'
+            });
+            loadMovies();
+        }
+        async function toggleWatched(id, currentStatus) {
+            await fetch(`http://127.0.0.1:8000/movies/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ watched: !currentStatus })
+            });
+            loadMovies();
+        }
+        loadMovies();
+            document.querySelector('form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const movie = {
+                    title: document.getElementById('title').value,
+                    genre: document.getElementById('genre').value,
+                    watched: false
+                };
+                
+                const response = await fetch('http://127.0.0.1:8000/movies/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(movie)
+                });
+                
+                const data = await response.json();
+                console.log(data);
+                alert('Movie added!');
+            });
+        </script>
+    
+
+</body>
+</html>
